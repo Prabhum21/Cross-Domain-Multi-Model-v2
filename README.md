@@ -92,9 +92,4 @@ A dashboard module allowing users to upload datasets and fine-tune the Object De
 Providing comprehensive `Dockerfile` and `docker-compose.yml` configurations for seamless deployment on cloud providers (AWS, GCP, Azure) and scalable orchestration via Kubernetes.
 
 ---
-
-## 📄 License
-This project is licensed under the MIT License. Feel free to fork, modify, and build upon it!
-
----
 *Designed with 💚 for developers and AI enthusiasts.*
