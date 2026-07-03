@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross-Domain Multi-Model AI Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="logo">
+            <i class="fas fa-cube text-primary"></i>
+            <span>Vision AI Platform</span>
+        </div>
+        <div class="nav-links">
+            <a href="https://github.com" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+        </div>
+    </header>
+
+    <main class="hero-section">
+        <div class="hero-content">
+            <span class="hero-badge">AI Powered</span>
+            <h1>Discover On-Device Machine Learning</h1>
+            <p>Explore a suite of foundational computer vision models and interactive showcases running seamlessly on your hardware.</p>
+            <a href="#models-grid" class="btn-cta">Explore Models <i class="fas fa-arrow-down" style="margin-left: 8px;"></i></a>
+        </div>
+    </main>
+
+    <section id="models-grid" class="grid-section">
+        <h2 class="section-title">The Multi-Model Matrix</h2>
+        <div class="card-grid" style="grid-template-columns: 1fr;">
+            <a href="/model/multi_model" class="model-card matrix-card" style="align-items: center; justify-content: center; text-align: center; padding: 4rem;">
+                <div>
+                    <div class="card-icon"><i class="fas fa-layer-group"></i></div>
+                    <h3 style="font-size: 2.5rem; margin-bottom: 1rem; color: #fff;">Multi-Model Matrix 🚀</h3>
+                    <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto; color: #94a3b8;">Experience the true power of async multi-threading. This matrix runs Background Removal, Face Mesh tracking, and Hand Tracking simultaneously on a single high-FPS video feed!</p>
+                </div>
+            </a>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 4rem;">Foundational Models</h2>
+        <div class="card-grid">
+            <a href="/model/face_mesh" class="model-card">
+                <div class="card-icon"><i class="fas fa-user-circle"></i></div>
+                <h3>Face Mesh Tracking</h3>
+                <p>Detects 468 3D face landmarks in real-time.</p>
+            </a>
+            <a href="/model/body_posture" class="model-card">
+                <div class="card-icon"><i class="fas fa-running"></i></div>
+                <h3>Body Posture</h3>
+                <p>Uses BlazePose for comprehensive full-body tracking.</p>
+            </a>
+            <a href="/model/hand_tracking" class="model-card">
+                <div class="card-icon"><i class="fas fa-hand-paper"></i></div>
+                <h3>Hand Tracking</h3>
+                <p>Tracks 21 hand landmarks to detect finger status.</p>
+            </a>
+            <a href="/model/iris_tracking" class="model-card">
+                <div class="card-icon"><i class="fas fa-eye"></i></div>
+                <h3>Iris Tracking</h3>
+                <p>Precise eye tracking with blink detection.</p>
+            </a>
+            <a href="/model/object_detection" class="model-card">
+                <div class="card-icon"><i class="fas fa-box-open"></i></div>
+                <h3>Object Detection</h3>
+                <p>Real-time detection and boxing of 80+ common objects.</p>
+            </a>
+            <a href="/model/background_removal" class="model-card">
+                <div class="card-icon"><i class="fas fa-user-slash"></i></div>
+                <h3>Background Removal</h3>
+                <p>Pixel-perfect AI selfie segmentation with background blur.</p>
+            </a>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 4rem;">Interactive Showcases</h2>
+        <div class="card-grid">
+            <a href="/model/ai_fitness" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-dumbbell"></i></div>
+                <h3>AI Fitness Coach</h3>
+                <p>Automatically counts reps for squats, pushups, and jumping jacks.</p>
+            </a>
+            <a href="/model/gaze_control" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-mouse-pointer"></i></div>
+                <h3>Gaze Control</h3>
+                <p>Navigate tabs and scroll using eye movements.</p>
+            </a>
+            <a href="/model/gesture_control" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-magic"></i></div>
+                <h3>Gesture System Control</h3>
+                <p>Swipe, pinch, and control volume with gestures.</p>
+            </a>
+            <a href="/model/virtual_mouse" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-hand-pointer"></i></div>
+                <h3>Virtual Mouse</h3>
+                <p>Move the cursor and click without a physical mouse.</p>
+            </a>
+            <a href="/model/sign_language" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-sign-language"></i></div>
+                <h3>Sign Language</h3>
+                <p>Real-time recognition of single and double hand signs.</p>
+            </a>
+            <a href="/model/mental_health" class="model-card feature">
+                <div class="card-icon"><i class="fas fa-brain"></i></div>
+                <h3>Mental Health Assistant</h3>
+                <p>Live emotion and expression tracking.</p>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Vision AI Platform. Powered by MediaPipe & OpenCV.</p>
+    </footer>
+</body>
+</html>

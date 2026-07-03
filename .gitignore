@@ -1,0 +1,23 @@
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+env/
+.env/
+
+# IDE & System Files
+.vscode/
+.idea/
+.DS_Store
+
+# Agent / Workspace data
+.agent/
+.gemini/
+
+# Downloaded ML Models
+# (These are downloaded via download_models.py, so we don't want to bloat the git history with 50MB+ binaries)
+models/*.task
+models/*.tflite

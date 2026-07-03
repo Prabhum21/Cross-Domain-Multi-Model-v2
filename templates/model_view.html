@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ model.title }} - MediaPipe Tasks UI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="mp-ui-body">
+    <div class="mp-layout">
+        
+        <!-- Left Sidebar: Navigation -->
+        <aside class="mp-sidebar">
+            <div class="mp-sidebar-header">
+                <i class="fas fa-chart-bar" style="color: var(--accent-primary); margin-right: 8px;"></i> Vision AI
+            </div>
+            
+            <div class="mp-nav-group">
+                <div class="mp-nav-group-title">MODELS</div>
+                
+                {% for key, m in all_models.items() %}
+                <a href="/model/{{ key }}" class="mp-nav-link {% if key == model_id %}active{% endif %}">
+                    {{ m.title }}
+                </a>
+                {% endfor %}
+            </div>
+            
+            <div class="mp-nav-group mt-auto">
+                <div class="mp-nav-group-title">HOME</div>
+                <a href="/" class="mp-nav-link text-muted">
+                    <i class="fas fa-home"></i> Back to Grid
+                </a>
+            </div>
+        </aside>
+
+        <!-- Middle Column: Controls -->
+        <div class="mp-controls-panel">
+            <div class="mp-control-section">
+                <div class="mp-section-title">ACTIVE MODEL</div>
+                <div class="brand-font" style="font-size: 1.15rem; font-weight: 600; color: var(--accent-primary); margin-bottom: 0.5rem;">
+                    {{ model.title }}
+                </div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">
+                    {{ model.desc }}
+                </p>
+            </div>
+
+            {% if schema %}
+            <div class="mp-control-section mt-4">
+                <div class="mp-section-title">SETTINGS</div>
+                <form id="dynamicSettingsForm" style="padding-top: 10px;">
+                    {% for item in schema %}
+                    <div class="mp-setting-group" style="margin-bottom: 1.25rem;">
+                        {% if item.type == 'checkbox' %}
+                        <label class="mp-label-row" style="cursor: pointer; margin-bottom: 0;">
+                            <span style="display: flex; align-items: center; gap: 10px; font-weight: 500; color: var(--text-primary);">
+                                <input type="checkbox" name="{{ item.id }}">
+                                {{ item.label }}
+                            </span>
+                        </label>
+                        {% else %}
+                        <label class="mp-label-row">
+                            {{ item.label }}
+                            {% if item.type == 'slider' %}
+                            <span id="val_{{ item.id }}" class="badge-value">...</span>
+                            {% endif %}
+                        </label>
+                        {% if item.type == 'select' %}
+                        <select name="{{ item.id }}">
+                            {% for opt in item.options %}
+                            <option value="{{ opt.value }}">{{ opt.text }}</option>
+                            {% endfor %}
+                        </select>
+                        {% elif item.type == 'slider' %}
+                        <input type="range" name="{{ item.id }}" min="{{ item.min }}" max="{{ item.max }}" step="{{ item.step }}" oninput="document.getElementById('val_{{ item.id }}').innerText=this.value">
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </form>
+            </div>
+            {% endif %}
+
+            {% if model.extra == 'fitness_controls' %}
+            <div class="mp-control-section mt-4">
+                <div class="mp-section-title">FITNESS CONTROLS</div>
+                <div class="mp-setting-group">
+                    <form id="exerciseForm" class="exercise-form">
+                        <label style="display:block; margin-bottom: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="exercise" value="squat" checked onchange="updateExercise(this.value)"> Squat
+                        </label>
+                        <label style="display:block; margin-bottom: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="exercise" value="pushup" onchange="updateExercise(this.value)"> Pushup
+                        </label>
+                        <label style="display:block; cursor: pointer;">
+                            <input type="radio" name="exercise" value="jumping_jack" onchange="updateExercise(this.value)"> Jumping Jack
+                        </label>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mp-timing-footer">
+                <div class="time-text">Status: <span id="stream_status" style="color: var(--accent-primary); font-weight: 600;">LIVE</span></div>
+                <div class="time-text mt-3">Inference: <span id="inference_time">...</span> ms</div>
+                <div class="time-text muted">FPS: <span id="fps_counter">...</span></div>
+            </div>
+        </div>
+
+        <!-- Right Column: Main Viewport -->
+        <main class="mp-main-area">
+            <header class="mp-main-header">
+                <h1>{{ model.title }}</h1>
+            </header>
+
+            <div class="mp-viewport-card" id="capture_area">
+                
+                {% if model.extra == 'sign_language_status' %}
+                <div class="live-status-overlay">
+                    Detected: <span id="gesture_status">Waiting...</span>
+                </div>
+                {% elif model.extra == 'emotion_status' %}
+                <div class="live-status-overlay">
+                    Emotion: <span id="emotion_status">Neutral 😐</span>
+                </div>
+                {% endif %}
+
+                <!-- We add crossorigin so canvas toDataURL doesn't taint -->
+                <img src="/video_feed/{{ model_id }}" class="mp-video-stream" alt="Model Stream" id="video_stream" crossorigin="anonymous">
+                
+                <div class="mp-action-bar">
+                    <button class="mp-btn-primary active-btn" id="toggle_btn" onclick="toggleWebcam()">
+                        <i class="fas fa-pause"></i> PAUSE WEBCAM
+                    </button>
+                    <button class="mp-btn-primary" onclick="takeSnapshot()">
+                        <i class="fas fa-camera"></i> SNAPSHOT
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const modelId = "{{ model_id }}";
+        const modelExtra = "{{ model.extra }}";
+        const videoStream = document.getElementById('video_stream');
+        const toggleBtn = document.getElementById('toggle_btn');
+        const streamStatus = document.getElementById('stream_status');
+        let isPlaying = true;
+
+        function toggleWebcam() {
+            if (isPlaying) {
+                videoStream.src = ""; // Stop the feed
+                toggleBtn.innerHTML = '<i class="fas fa-play"></i> START WEBCAM';
+                toggleBtn.classList.remove('active-btn');
+                streamStatus.innerText = "PAUSED";
+                streamStatus.style.color = "#ef4444";
+            } else {
+                videoStream.src = "/video_feed/" + modelId; // Restart the feed
+                toggleBtn.innerHTML = '<i class="fas fa-pause"></i> PAUSE WEBCAM';
+                toggleBtn.classList.add('active-btn');
+                streamStatus.innerText = "LIVE";
+                streamStatus.style.color = "var(--accent-primary)";
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function takeSnapshot() {
+            if (!isPlaying) {
+                alert("Please start the webcam to take a snapshot!");
+                return;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = videoStream.naturalWidth || videoStream.width;
+            canvas.height = videoStream.naturalHeight || videoStream.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(videoStream, 0, 0, canvas.width, canvas.height);
+            
+            const link = document.createElement('a');
+            link.download = `snapshot_${modelId}_${new Date().getTime()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        if (modelExtra === 'fitness_controls') {
+            window.updateExercise = function(exercise) {
+                fetch('/set_exercise', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'exercise=' + exercise
+                });
+            };
+        }
+
+        const settingsForm = document.getElementById('dynamicSettingsForm');
+        if (settingsForm) {
+            // Load initial settings
+            fetch(`/api/settings/${modelId}`)
+                .then(r => r.json())
+                .then(data => {
+                    for (const [key, value] of Object.entries(data)) {
+                        const input = settingsForm.elements[key];
+                        if (input) {
+                            if (input.type === 'checkbox') {
+                                input.checked = value === true || value === 'true';
+                            } else {
+                                input.value = value;
+                                const valSpan = document.getElementById(`val_${key}`);
+                                if (valSpan) valSpan.innerText = value;
+                            }
+                        }
+                    }
+                });
+
+            // Auto-submit on change
+            settingsForm.addEventListener('change', (e) => {
+                const data = {};
+                Array.from(settingsForm.elements).forEach(input => {
+                    if (input.name) {
+                        if (input.type === 'checkbox') {
+                            data[input.name] = input.checked;
+                        } else {
+                            data[input.name] = input.value;
+                        }
+                    }
+                });
+                
+                fetch(`/api/settings/${modelId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+            });
+        }
+
+        if (modelExtra === 'sign_language_status') {
+            setInterval(() => {
+                if(!isPlaying) return;
+                fetch('/get_gesture').then(r => r.json()).then(d => {
+                    const el = document.getElementById('gesture_status');
+                    if (el) el.innerText = d.gesture;
+                });
+            }, 1000);
+        }
+        if (modelExtra === 'emotion_status') {
+            setInterval(() => {
+                if(!isPlaying) return;
+                fetch('/get_emotion').then(r => r.json()).then(d => {
+                    const el = document.getElementById('emotion_status');
+                    if (el) el.innerText = d.emotion;
+                });
+            }, 1000);
+        }
+
+        setInterval(() => {
+            if(!isPlaying) return;
+            fetch('/metrics')
+                .then(r => r.json())
+                .then(d => {
+                    document.getElementById('inference_time').innerText = d.inference_time_ms.toFixed(1);
+                    document.getElementById('fps_counter').innerText = d.fps.toFixed(1);
+                })
+                .catch(e => console.log('Metrics not ready'));
+        }, 1000);
+    </script>
+</body>
+</html>
